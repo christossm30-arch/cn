@@ -1,0 +1,40 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <arpa/inet.h>
+
+int main() {
+    int s;
+    struct sockaddr_in server_address;
+    char buffer[256], server_response[256];
+
+    s = socket(AF_INET, SOCK_STREAM, 0);
+    if (s < 0) {
+        perror("Socket creation failed");
+        exit(1);
+    }
+
+    server_address.sin_family = AF_INET;
+    server_address.sin_port = htons(8080);
+    server_address.sin_addr.s_addr = INADDR_ANY;
+
+    if (connect(s, (struct sockaddr *)&server_address, sizeof(server_address)) == -1) {
+        perror("Connection unsuccessful");
+        close(s);
+        exit(1);
+    }
+
+    printf("Enter the word you want to send: ");
+    scanf("%s", buffer);
+
+    send(s, buffer, strlen(buffer) + 1, 0);
+    recv(s, server_response, sizeof(server_response), 0);
+
+    printf("Server replied: %s\n", server_response);
+
+    close(s);
+    return 0;
+}
